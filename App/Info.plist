@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Obligatoire iOS 13+ pour le Bluetooth Low Energy -->
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>VagCoder utilise le Bluetooth pour se connecter à ton adaptateur OBD2 afin de lire et modifier les paramètres de ta voiture.</string>
+
+    <!-- Rétrocompatibilité iOS 12 -->
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>VagCoder utilise le Bluetooth pour se connecter à l'adaptateur OBD2.</string>
+
+    <!-- Nom de l'app affiché sur l'écran -->
+    <key>CFBundleDisplayName</key>
+    <string>VagCoder</string>
+
+    <!-- Version -->
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+
+    <!-- Orientation : portrait + paysage (pour iPad) -->
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+
+    <!-- Support iPad -->
+    <key>UIRequiresFullScreen</key>
+    <false/>
+</dict>
+</plist>

@@ -1,0 +1,55 @@
+name: Build VagCoder IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:   # Permet de lancer manuellement depuis GitHub
+
+jobs:
+  build:
+    runs-on: macos-14   # macOS Sonoma avec Xcode 15
+
+    steps:
+      # 1. Récupérer le code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Sélectionner la bonne version de Xcode
+      - name: Select Xcode 15
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+
+      # 3. Vérifier la version de Swift
+      - name: Swift version
+        run: swift --version
+
+      # 4. Compiler l'app (sans signature — on signe avec Sideloadly)
+      - name: Build app (no signing)
+        run: |
+          xcodebuild \
+            -project VagCoder.xcodeproj \
+            -scheme VagCoder \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM="" \
+            clean build \
+            SYMROOT=build
+
+      # 5. Créer le dossier Payload et emballer en .ipa
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/VagCoder.app Payload/
+          zip -r VagCoder.ipa Payload/
+          echo "✅ IPA créé : VagCoder.ipa"
+
+      # 6. Uploader l'IPA comme artefact téléchargeable
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VagCoder-IPA
+          path: VagCoder.ipa
+          retention-days: 30   # Disponible 30 jours au téléchargement
