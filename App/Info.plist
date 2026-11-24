@@ -10,8 +10,24 @@
     <key>NSBluetoothPeripheralUsageDescription</key>
     <string>VagCoder utilise le Bluetooth pour se connecter à l'adaptateur OBD2.</string>
 
+    <!-- Identifiant unique de l'app (obligatoire pour Sideloadly) -->
+    <key>CFBundleIdentifier</key>
+    <string>com.vagcoder.app</string>
+
     <!-- Nom de l'app affiché sur l'écran -->
     <key>CFBundleDisplayName</key>
+    <string>VagCoder</string>
+
+    <!-- Nom du bundle -->
+    <key>CFBundleName</key>
+    <string>VagCoder</string>
+
+    <!-- Type de bundle -->
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
+    <!-- Exécutable principal -->
+    <key>CFBundleExecutable</key>
     <string>VagCoder</string>
 
     <!-- Version -->
