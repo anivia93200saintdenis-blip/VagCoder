@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14   # macOS Sonoma avec Xcode 15
+    runs-on: macos-15   # macOS Sequoia avec Xcode 16
 
     steps:
       # 1. Récupérer le code
@@ -15,8 +15,8 @@ jobs:
         uses: actions/checkout@v4
 
       # 2. Sélectionner la bonne version de Xcode
-      - name: Select Xcode 15
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+      - name: Select Xcode 16
+        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
 
       # 3. Vérifier la version de Swift
       - name: Swift version
