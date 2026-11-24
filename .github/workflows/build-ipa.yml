@@ -25,7 +25,6 @@ jobs:
       # 4. Compiler l'app (sans signature — on signe avec Sideloadly)
       - name: Build app (no signing)
         run: |
-          cd VagCoder
           xcodebuild \
             -project VagCoder.xcodeproj \
             -scheme VagCoder \
@@ -42,7 +41,6 @@ jobs:
       # 5. Créer le dossier Payload et emballer en .ipa
       - name: Package IPA
         run: |
-          cd VagCoder
           mkdir -p Payload
           cp -r build/Release-iphoneos/VagCoder.app Payload/
           zip -r VagCoder.ipa Payload/
@@ -53,5 +51,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: VagCoder-IPA
-          path: VagCoder/VagCoder.ipa
+          path: VagCoder.ipa
           retention-days: 30   # Disponible 30 jours au téléchargement
