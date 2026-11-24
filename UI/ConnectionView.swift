@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreBluetooth
 
 struct ConnectionView: View {
     @EnvironmentObject var ble: BLEManager

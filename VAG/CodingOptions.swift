@@ -9,7 +9,7 @@ struct CodingOption: Identifiable {
     let module: VAGModule        // Calculateur concerné
     let encoding: CodingEncoding // Comment appliquer le codage
     let compatibleWith: [CarModel] // Modèles compatibles
-    let requiresRadio: [RadioSystem]? // Si limité à certaines radios
+    var requiresRadio: [RadioSystem]? = nil // Si limité à certaines radios
     var isRisky: Bool = false    // Avertissement si risqué
     var warning: String? = nil   // Message d'avertissement
 }

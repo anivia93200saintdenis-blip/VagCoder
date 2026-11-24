@@ -114,7 +114,7 @@ struct CategoryChip: View {
                 .font(.caption.weight(isSelected ? .semibold : .regular))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isSelected ? .blue : .regularMaterial, in: Capsule())
+                .background(isSelected ? Color.blue : Color(.systemGray5), in: Capsule())
                 .foregroundStyle(isSelected ? .white : .primary)
         }
         .buttonStyle(.plain)
