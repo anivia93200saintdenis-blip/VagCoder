@@ -70,7 +70,7 @@
 				B0010008 /* VAG */,
 				B0010009 /* UI */,
 			);
-			path = VagCoder;
+			name = VagCoder;
 			sourceTree = "<group>";
 		};
 		B0010006 /* App */ = {
