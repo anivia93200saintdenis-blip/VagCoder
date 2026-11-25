@@ -12,6 +12,11 @@ struct ConnectionView: View {
     @State private var initError: String? = nil
     @State private var showDemoInfo = false
 
+    private var isScanning: Bool {
+        if case .scanning = ble.state { return true }
+        return false
+    }
+
     var body: some View {
         ZStack {
             // Fond dégradé
@@ -53,7 +58,7 @@ struct ConnectionView: View {
                         Label("Adaptateurs OBD2 trouvés", systemImage: "antenna.radiowaves.left.and.right")
                             .font(.headline)
                         Spacer()
-                        if case .scanning = ble.state {
+                        if isScanning {
                             ProgressView()
                                 .scaleEffect(0.8)
                         }
@@ -103,7 +108,7 @@ struct ConnectionView: View {
                     }) {
                         HStack(spacing: 10) {
                             Image(systemName: "antenna.radiowaves.left.and.right")
-                                .symbolEffect(.pulse, options: .repeating, isActive: ble.state == .scanning)
+                                .symbolEffect(.pulse, options: .repeating, isActive: isScanning)
                             Text(scanButtonTitle)
                                 .font(.headline)
                         }
@@ -130,6 +135,7 @@ struct ConnectionView: View {
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                         .foregroundStyle(.primary)
                     }
+                    .disabled(isInitializing)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 32)
@@ -242,3 +248,6 @@ struct DeviceRow: View {
         .disabled(isConnecting)
     }
 }
+```[cite: 2, 4]
+
+Veux-tu aussi m'envoyer `UDSManager.swift` et `OptionToggleView.swift` pour que je te les renvoie complets et corrigés ?
