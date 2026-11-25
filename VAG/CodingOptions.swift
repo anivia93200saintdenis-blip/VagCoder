@@ -668,7 +668,7 @@ struct VAGCodingCatalog {
             sfSymbol: "seatbelt",
             isRisky: true,
             warning: "La ceinture de sécurité reste obligatoire. Cette option désactive uniquement l'alarme sonore.",
-        ),
+        )
 
         CodingOption(
             id: "troc_temperature_unit",
@@ -693,7 +693,7 @@ struct VAGCodingCatalog {
             sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
             warning: "⚠️ Désactiver l'ESP réduit la stabilité du véhicule. Réservé à un usage sur circuit.",
-        ),
+        )
 
         CodingOption(
             id: "troc_xds",
@@ -938,7 +938,7 @@ struct VAGCodingCatalog {
             sfSymbol: "seatbelt",
             isRisky: true,
             warning: "La ceinture reste obligatoire légalement.",
-        ),
+        )
 
         // === PORTES ===
         CodingOption(
@@ -1030,7 +1030,7 @@ struct VAGCodingCatalog {
             sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
             warning: "⚠️ Désactiver l'ESP réduit la stabilité. À utiliser uniquement sur circuit.",
-        ),
+        )
 
         CodingOption(
             id: "golf6_dsg_launch",
@@ -1043,7 +1043,7 @@ struct VAGCodingCatalog {
             sfSymbol: "bolt.fill",
             isRisky: true,
             warning: "Le Launch Control sollicite fortement la boîte DSG. Usage circuit uniquement.",
-        ),
+        )
 
         CodingOption(
             id: "golf6_xds",
