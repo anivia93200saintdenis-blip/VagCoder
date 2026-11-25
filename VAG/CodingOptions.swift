@@ -12,6 +12,8 @@ struct CodingOption: Identifiable {
     var requiresRadio: [RadioSystem]? = nil
     var sfSymbol: String = "gearshape.fill"  // Icône SF Symbols
     var isRisky: Bool = false
+    var choices: [CodingChoice]? = nil
+    var choices: [CodingChoice]? = nil
     var warning: String? = nil
 }
 
@@ -92,12 +94,26 @@ struct VAGModule {
 }
 
 // MARK: - Encodage
+struct CodingChoice: Identifiable, Equatable {
+let id: String
+let label: String
+let rawValueHex: String
+let stringValue: String
+}
+struct CodingChoice: Identifiable, Equatable {
+let id: String
+let label: String
+let rawValueHex: String
+let stringValue: String
+}
 enum CodingEncoding {
     case longCoding(byte: Int, bit: Int, value: Int)
     case adaptation(channel: String, value: String)
     case adaptationInt(channel: String, value: Int)
     case shortCoding(value: Int)
     case rawUDS(data: [UInt8])
+    case choices([CodingChoice])
+    case choices([CodingChoice])
 }
 
 // MARK: - Catalogue complet
