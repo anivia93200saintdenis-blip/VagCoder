@@ -24,7 +24,7 @@ class ELMManager: ObservableObject {
     @Published var currentProtocol = ""
 
     // Délai d'attente pour une réponse (en secondes)
-    private let timeout: TimeInterval = 5.0
+    private let timeout: TimeInterval = 35.0
 
     init(ble: BLEManager) {
         self.ble = ble
@@ -40,7 +40,7 @@ class ELMManager: ObservableObject {
         isInitialized = false
 
         // 1. Reset complet
-        _ = try await sendCommand("ATZ", waitSeconds: 2.0)
+        _ = try await sendCommand("ATZ", waitSeconds: 35.0)
 
         // 2. Echo off (ne pas renvoyer les commandes)
         _ = try await sendCommand("ATE0")
