@@ -1,3 +1,4 @@
+$connectionSwift = @'
 import SwiftUI
 import CoreBluetooth
 
@@ -19,7 +20,6 @@ struct ConnectionView: View {
 
     var body: some View {
         ZStack {
-            // Fond dégradé
             LinearGradient(
                 colors: [Color(.systemBackground), Color.blue.opacity(0.05)],
                 startPoint: .top,
@@ -28,8 +28,6 @@ struct ConnectionView: View {
             .ignoresSafeArea()
 
             VStack(spacing: 0) {
-
-                // Header
                 VStack(spacing: 16) {
                     ZStack {
                         Circle()
@@ -52,7 +50,6 @@ struct ConnectionView: View {
                 .padding(.top, 40)
                 .padding(.bottom, 32)
 
-                // Bloc appareils
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Label("Adaptateurs OBD2 trouvés", systemImage: "antenna.radiowaves.left.and.right")
@@ -82,7 +79,6 @@ struct ConnectionView: View {
                     }
                 }
 
-                // Erreur
                 if let error = initError {
                     HStack(spacing: 10) {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -99,9 +95,7 @@ struct ConnectionView: View {
 
                 Spacer()
 
-                // Boutons bas
                 VStack(spacing: 12) {
-                    // Scan BLE
                     Button(action: {
                         initError = nil
                         ble.startScan()
@@ -123,7 +117,6 @@ struct ConnectionView: View {
                     }
                     .disabled(isInitializing)
 
-                    // Mode Démo
                     Button(action: { showDemoInfo = true }) {
                         HStack(spacing: 8) {
                             Image(systemName: "play.rectangle.fill")
@@ -179,7 +172,6 @@ struct ConnectionView: View {
     }
 }
 
-// MARK: - Vide
 struct EmptyDeviceView: View {
     let state: BLEState
     var body: some View {
@@ -205,7 +197,6 @@ struct EmptyDeviceView: View {
     }
 }
 
-// MARK: - Ligne appareil
 struct DeviceRow: View {
     let device: CBPeripheral
     let isConnecting: Bool
@@ -248,6 +239,3 @@ struct DeviceRow: View {
         .disabled(isConnecting)
     }
 }
-```[cite: 2, 4]
-
-Veux-tu aussi m'envoyer `UDSManager.swift` et `OptionToggleView.swift` pour que je te les renvoie complets et corrigés ?
