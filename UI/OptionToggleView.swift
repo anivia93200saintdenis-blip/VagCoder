@@ -1,86 +1,95 @@
 import SwiftUI
 
-// MARK: - Ligne d'une option avec toggle
-struct OptionToggleRow: View {
+// MARK: - Vue détail / activation d'une option
+struct OptionToggleView: View {
     @EnvironmentObject var uds: UDSManager
 
     let option: CodingOption
+    var isDemoMode: Bool = false
 
     @State private var isEnabled = false
     @State private var isLoading = false
-    @State private var showConfirm = false
-    @State private var showResult: CodingResult? = nil
     @State private var showWarning = false
+    @State private var showResult: CodingResult? = nil
+
+    private var accentColor: Color {
+        chipColor(option.category.color)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-
-                // Icône catégorie
-                Text(option.category.rawValue.prefix(2))
-                    .font(.title2)
-                    .frame(width: 44, height: 44)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-
-                // Nom + description
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(option.name)
-                            .font(.body.weight(.medium))
-                            .lineLimit(2)
-                        if option.isRisky {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.caption)
-                        }
+        List {
+            Section("Option") {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(accentColor.opacity(0.12))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: option.sfSymbol)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(accentColor)
                     }
-                    Text(option.description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(option.name)
+                            .font(.headline)
+                        Text(option.description)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .padding(.vertical, 4)
 
-                Spacer()
-
-                // Toggle ou spinner
                 if isLoading {
-                    ProgressView()
-                        .scaleEffect(0.9)
+                    HStack {
+                        Text("Traitement en cours...")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        ProgressView()
+                    }
                 } else {
-                    Toggle("", isOn: Binding(
+                    Toggle("Activer l'option", isOn: Binding(
                         get: { isEnabled },
                         set: { newValue in
                             if option.isRisky && newValue {
-                                // Afficher avertissement avant d'activer une option risquée
                                 showWarning = true
                             } else {
                                 applyOption(enable: newValue)
                             }
                         }
                     ))
-                    .labelsHidden()
                     .tint(.blue)
                 }
             }
-            .padding(14)
 
-            // Résultat de l'opération
-            if let result = showResult {
-                HStack(spacing: 6) {
-                    Image(systemName: result.success ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .foregroundStyle(result.success ? .green : .red)
-                    Text(result.message)
+            Section("Calculateur") {
+                LabeledContent("Module", value: "\(option.module.address) — \(option.module.name)")
+                LabeledContent("Catégorie", value: option.category.rawValue)
+                LabeledContent("Mode", value: isDemoMode ? "Démo (simulation)" : "Véhicule")
+            }
+
+            if let warning = option.warning {
+                Section("Avertissement") {
+                    Text(warning)
                         .font(.caption)
-                        .foregroundStyle(result.success ? .green : .red)
+                        .foregroundStyle(.orange)
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 10)
-                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
+            if let result = showResult {
+                Section("Résultat") {
+                    HStack(spacing: 8) {
+                        Image(systemName: result.success ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .foregroundStyle(result.success ? .green : .red)
+                        Text(result.message)
+                            .font(.caption)
+                            .foregroundStyle(result.success ? .green : .red)
+                    }
+                }
             }
         }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-        // Avertissement option risquée
-        .alert("⚠️ Attention", isPresented: $showWarning) {
+        .navigationTitle(option.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Attention", isPresented: $showWarning) {
             Button("Annuler", role: .cancel) {}
             Button("Activer quand même", role: .destructive) {
                 applyOption(enable: true)
@@ -90,7 +99,17 @@ struct OptionToggleRow: View {
         }
     }
 
-    func applyOption(enable: Bool) {
+    private func applyOption(enable: Bool) {
+        if isDemoMode {
+            isEnabled = enable
+            showResult = CodingResult(
+                optionName: option.name,
+                success: true,
+                message: "Mode démo : \(option.name) \(enable ? "activée" : "désactivée") (aucune écriture OBD2)."
+            )
+            return
+        }
+
         isLoading = true
         showResult = nil
 
@@ -101,27 +120,15 @@ struct OptionToggleRow: View {
                     isLoading = false
                     isEnabled = enable
                     showResult = result
-                    // On cache le résultat après 3 secondes
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                        withAnimation {
-                            showResult = nil
-                        }
-                    }
                 }
             } catch {
                 await MainActor.run {
                     isLoading = false
-                    // On remet le toggle à l'état précédent en cas d'erreur
                     showResult = CodingResult(
                         optionName: option.name,
                         success: false,
-                        message: "❌ \(error.localizedDescription)"
+                        message: error.localizedDescription
                     )
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                        withAnimation {
-                            showResult = nil
-                        }
-                    }
                 }
             }
         }

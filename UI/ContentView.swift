@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var vinInfo: VINInfo? = nil
     @State private var showCarPicker = false
     @State private var currentStep: AppStep = .connect
+    @State private var isDemoMode = false
 
     enum AppStep {
         case connect      // Connexion BLE
@@ -21,9 +22,17 @@ struct ContentView: View {
             Group {
                 switch currentStep {
                 case .connect:
-                    ConnectionView(onConnected: {
-                        currentStep = .identify
-                    })
+                    ConnectionView(
+                        onConnected: {
+                            isDemoMode = false
+                            currentStep = .identify
+                        },
+                        onDemoMode: {
+                            isDemoMode = true
+                            selectedCar = .tRoc2019_MIB2
+                            currentStep = .code
+                        }
+                    )
 
                 case .identify:
                     CarIdentifyView(
@@ -36,19 +45,17 @@ struct ContentView: View {
 
                 case .code:
                     if let car = selectedCar {
-                        ModuleListView(carModel: car)
+                        ModuleListView(carModel: car, isDemoMode: isDemoMode)
                     }
                 }
             }
             .navigationTitle("VagCoder")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                // Statut connexion en haut à droite
                 ToolbarItem(placement: .topBarTrailing) {
                     ConnectionStatusBadge()
                 }
 
-                // Bouton retour si on est sur les options
                 if currentStep == .code {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("← Voiture") {
@@ -65,24 +72,33 @@ struct ContentView: View {
 struct ConnectionStatusBadge: View {
     @EnvironmentObject var ble: BLEManager
 
+    private var isScanning: Bool {
+        if case .scanning = ble.state { return true }
+        return false
+    }
+
+    private var isConnecting: Bool {
+        if case .connecting = ble.state { return true }
+        return false
+    }
+
+    private var isConnected: Bool {
+        if case .connected = ble.state { return true }
+        return false
+    }
+
     var statusColor: Color {
-        switch ble.state {
-        case .connected:    return .green
-        case .connecting:   return .orange
-        case .scanning:     return .blue
-        default:            return .red
-        }
+        if isConnected { return .green }
+        if isConnecting { return .orange }
+        if isScanning { return .blue }
+        return .red
     }
 
     var statusText: String {
-        switch ble.state {
-        case .connected:    return "Connecté"
-        case .connecting:   return "Connexion..."
-        case .scanning:     return "Scan..."
-        case .disconnected: return "Déconnecté"
-        case .error:        return "Erreur"
-        default:            return "..."
-        }
+        if isConnected { return "Connecté" }
+        if isConnecting { return "Connexion..." }
+        if isScanning { return "Scan..." }
+        return "Déconnecté"
     }
 
     var body: some View {
