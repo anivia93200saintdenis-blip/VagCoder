@@ -7,12 +7,12 @@ struct OptionToggleView: View {
 let option: CodingOption
 var isDemoMode: Bool = false
 
-@State private var isEnabled = false
-@State private var selectedChoiceIndex = 0
-@State private var isLoading = false
-@State private var isReadingState = false
+@State private var isEnabled: Bool = false
+@State private var selectedChoiceIndex: Int = 0
+@State private var isLoading: Bool = false
+@State private var isReadingState: Bool = false
 @State private var readStatusText: String? = nil
-@State private var showWarning = false
+@State private var showWarning: Bool = false
 @State private var pendingEnable: Bool? = nil
 @State private var pendingChoice: CodingChoice? = nil
 @State private var showResult: CodingResult? = nil
@@ -23,7 +23,7 @@ private var accentColor: Color {
 
 var body: some View {
     List {
-        Section("Option") {
+        Section(header: Text("Option")) {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10)
@@ -65,7 +65,7 @@ var body: some View {
                     ProgressView()
                 }
             } else if let choices = option.choices, !choices.isEmpty {
-                Picker("Choix", selection: Binding(
+                Picker("Choix", selection: Binding<Int>(
                     get: { selectedChoiceIndex },
                     set: { newIndex in
                         guard choices.indices.contains(newIndex) else { return }
@@ -75,7 +75,7 @@ var body: some View {
                             showWarning = true
                         } else {
                             selectedChoiceIndex = newIndex
-                            applyChoice(chosen)
+                            triggerChoice(chosen)
                         }
                     }
                 )) {
@@ -84,14 +84,14 @@ var body: some View {
                     }
                 }
             } else {
-                Toggle("Activer l'option", isOn: Binding(
+                Toggle("Activer l'option", isOn: Binding<Bool>(
                     get: { isEnabled },
                     set: { newValue in
                         if option.isRisky && newValue {
                             pendingEnable = newValue
                             showWarning = true
                         } else {
-                            applyOption(enable: newValue)
+                            triggerOption(enable: newValue)
                         }
                     }
                 ))
@@ -99,14 +99,14 @@ var body: some View {
             }
         }
 
-        Section("Calculateur") {
+        Section(header: Text("Calculateur")) {
             LabeledContent("Module", value: "\(option.module.address) — \(option.module.name)")
             LabeledContent("Catégorie", value: option.category.rawValue)
             LabeledContent("Mode", value: isDemoMode ? "Démo (simulation)" : "Véhicule")
         }
 
         if let warning = option.warning {
-            Section("Avertissement") {
+            Section(header: Text("Avertissement")) {
                 Text(warning)
                     .font(.caption)
                     .foregroundStyle(.orange)
@@ -114,7 +114,7 @@ var body: some View {
         }
 
         if let result = showResult {
-            Section("Résultat") {
+            Section(header: Text("Résultat")) {
                 HStack(spacing: 8) {
                     Image(systemName: result.success ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .foregroundStyle(result.success ? .green : .red)
@@ -138,9 +138,9 @@ var body: some View {
         Button("Activer quand même", role: .destructive) {
             if let choice = pendingChoice, let choices = option.choices, let idx = choices.firstIndex(of: choice) {
                 selectedChoiceIndex = idx
-                applyChoice(choice)
+                triggerChoice(choice)
             } else if let en = pendingEnable {
-                applyOption(enable: en)
+                triggerOption(enable: en)
             }
             pendingEnable = nil
             pendingChoice = nil
@@ -164,7 +164,7 @@ private func refreshStateFromECU() async {
     }
 }
 
-private func applyChoice(_ choice: CodingChoice) {
+private func triggerChoice(_ choice: CodingChoice) {
     if isDemoMode {
         showResult = CodingResult(
             optionName: option.name,
@@ -189,7 +189,7 @@ private func applyChoice(_ choice: CodingChoice) {
     }
 }
 
-private func applyOption(enable: Bool) {
+private func triggerOption(enable: Bool) {
     if isDemoMode {
         isEnabled = enable
         showResult = CodingResult(
