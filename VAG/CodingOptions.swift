@@ -667,8 +667,8 @@ struct VAGCodingCatalog {
             compatibleWith: [.tRoc2019_MIB2, .tRoc2019_DiscoverPro, .tRoc2022_MIB3, .tRoc2022_MIB3Plus],
             sfSymbol: "seatbelt",
             isRisky: true,
-            warning: "La ceinture de sécurité reste obligatoire. Cette option désactive uniquement l'alarme sonore.",
-        )
+            warning: "La ceinture de sécurité reste obligatoire. Cette option désactive uniquement l'alarme sonore."
+        ),
 
         CodingOption(
             id: "troc_temperature_unit",
@@ -692,8 +692,8 @@ struct VAGCodingCatalog {
             compatibleWith: [.tRoc2019_MIB2, .tRoc2019_DiscoverPro, .tRoc2022_MIB3, .tRoc2022_MIB3Plus],
             sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
-            warning: "⚠️ Désactiver l'ESP réduit la stabilité du véhicule. Réservé à un usage sur circuit.",
-        )
+            warning: "⚠️ Désactiver l'ESP réduit la stabilité du véhicule. Réservé à un usage sur circuit."
+        ),
 
         CodingOption(
             id: "troc_xds",
@@ -937,8 +937,8 @@ struct VAGCodingCatalog {
             compatibleWith: [.golf6_Base, .golf6_GTI, .golf6_GTD, .golf6_R],
             sfSymbol: "seatbelt",
             isRisky: true,
-            warning: "La ceinture reste obligatoire légalement.",
-        )
+            warning: "La ceinture reste obligatoire légalement."
+        ),
 
         // === PORTES ===
         CodingOption(
@@ -1029,8 +1029,8 @@ struct VAGCodingCatalog {
             compatibleWith: [.golf6_GTI, .golf6_GTD, .golf6_R],
             sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
-            warning: "⚠️ Désactiver l'ESP réduit la stabilité. À utiliser uniquement sur circuit.",
-        )
+            warning: "⚠️ Désactiver l'ESP réduit la stabilité. À utiliser uniquement sur circuit."
+        ),
 
         CodingOption(
             id: "golf6_dsg_launch",
@@ -1042,8 +1042,8 @@ struct VAGCodingCatalog {
             compatibleWith: [.golf6_GTI, .golf6_R],
             sfSymbol: "bolt.fill",
             isRisky: true,
-            warning: "Le Launch Control sollicite fortement la boîte DSG. Usage circuit uniquement.",
-        )
+            warning: "Le Launch Control sollicite fortement la boîte DSG. Usage circuit uniquement."
+        ),
 
         CodingOption(
             id: "golf6_xds",
