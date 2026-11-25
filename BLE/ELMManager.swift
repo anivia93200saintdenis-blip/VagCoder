@@ -101,21 +101,37 @@ class ELMManager: ObservableObject {
         // Service 09, PID 02 = VIN
         let response = try await sendCommand("0902")
 
-        // Le VIN arrive en plusieurs trames, on recolle les bytes
-        let hex = response.hexData.joined()
-        guard hex.count >= 34 else {
-            throw ELMError.invalidResponse("VIN trop court : \(hex)")
+    // Reconstruire l'hexadécimal propre depuis les lignes hex de la réponse
+    let cleanedHex = response.hexData
+        .map { .replacingOccurrences(of: " ", with: "").uppercased() }
+        .joined()
+
+    // Sur une réponse OBD2 09 02, on trouve souvent "4902" suivi du compteur de trames (ex: 01) puis des octets ASCII du VIN
+    let vinHex: String
+    if let range = cleanedHex.range(of: "4902") {
+        let afterHeader = String(cleanedHex[range.upperBound...])
+        // Si un octet de compteur suit "4902" (ex: "01" ou "02"), on l'ignore si la longueur dépasse 34 chars
+        if afterHeader.count >= 36, afterHeader.hasPrefix("01") || afterHeader.hasPrefix("02") {
+            vinHex = String(afterHeader.dropFirst(2))
+        } else {
+            vinHex = afterHeader
         }
-
-        // Les 3 premiers bytes sont le header (49 02 XX), le VIN commence après
-        let vinHex = String(hex.dropFirst(6))
-        let vin = hexToASCII(vinHex)
-
-        print("[ELM] 🚗 VIN lu : \(vin)")
-        return vin
+    } else {
+        vinHex = cleanedHex
     }
 
-    // MARK: - Lecture/Écriture UDS (codage VAG)
+    let asciiCandidate = hexToASCII(vinHex)
+        .trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+
+    guard asciiCandidate.count >= 17 else {
+        throw ELMError.invalidResponse("VIN incomplet (\(asciiCandidate.count)/17). Réponse brute : \(response.raw.replacingOccurrences(of: "\r", with: " | "))")
+    }
+
+    let vin = String(asciiCandidate.suffix(17))
+    print("[ELM] 🚗 VIN lu : \(vin)")
+    return vin
+}
+// MARK: - Lecture/Écriture UDS (codage VAG)
     /// Envoie une requête UDS brute
     /// header : identifiant CAN du calculateur (ex: "7E0" pour le moteur)
     /// data   : bytes de la requête UDS en hex
