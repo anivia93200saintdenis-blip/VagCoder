@@ -190,31 +190,6 @@ func applyChoice(_ option: CodingOption, choice: CodingChoice) async -> CodingRe
         return res
     }
 }
-func applyChoice(_ option: CodingOption, choice: CodingChoice) async -> CodingResult {
-    isBusy = true
-    defer { isBusy = false }
-    let headerHex = String(format: "%03X", option.module.canHeader)
-    let didHex = "22\(channelDIDHex(for: option.module.name))"
-    do {
-        _ = try await elm.sendUDS(header: headerHex, data: "1003")
-        let readResp = try await elm.sendUDS(header: headerHex, data: didHex)
-        guard !readResp.isError else {
-            throw UDSError.readFailed("Lecture préalable refusée sur \(option.module.name)")
-        }
-        let writeResp = try await elm.sendUDS(header: headerHex, data: "2E\(didHex)\(choice.rawValueHex)")
-        if writeResp.isError {
-            throw UDSError.writeFailed("Écriture du choix '\(choice.label)' refusée par \(option.module.name)")
-        }
-        _ = try await elm.sendUDS(header: headerHex, data: "1001")
-        let res = CodingResult(optionName: option.name, success: true, message: "✅ \(choice.label) appliqué sur \(option.module.name)")
-        lastResult = res
-        return res
-    } catch {
-        let res = CodingResult(optionName: option.name, success: false, message: error.localizedDescription)
-        lastResult = res
-        return res
-    }
-}
     // MARK: - Adaptation (chaîne / état)
     private func applyAdaptation(module: VAGModule, channelName: String, valueString: String, optionName: String) async throws -> CodingResult {
         let headerHex = String(format: "%03X", module.canHeader)
