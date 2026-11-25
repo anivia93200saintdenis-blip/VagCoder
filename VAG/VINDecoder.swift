@@ -114,13 +114,15 @@ struct VINDecoder {
 
         // --- T-Roc Gen 1 (2017-2021) ---
         case ("WVG", "A", 2019), ("WVG", "A", 2020), ("WVG", "A", 2021),
-             ("WVG", "A", 2017), ("WVG", "A", 2018),\n             ("WVG", "Z", 2017), ("WVG", "Z", 2018), ("WVG", "Z", 2019), ("WVG", "Z", 2020), ("WVG", "Z", 2021):
+             ("WVG", "A", 2017), ("WVG", "A", 2018),
+             ("WVG", "Z", 2017), ("WVG", "Z", 2018), ("WVG", "Z", 2019), ("WVG", "Z", 2020), ("WVG", "Z", 2021):
             // On ne peut pas distinguer MIB2 de MIB2 High depuis le VIN seul
             // On proposera à l'utilisateur de choisir sa radio
             return .tRoc2019_MIB2
 
         // --- T-Roc Gen 2 (2022+) ---
-        case ("WVG", "A", 2022), ("WVG", "A", 2023), ("WVG", "A", 2024), ("WVG", "A", 2025),\n             ("WVG", "Z", 2022), ("WVG", "Z", 2023), ("WVG", "Z", 2024), ("WVG", "Z", 2025):
+        case ("WVG", "A", 2022), ("WVG", "A", 2023), ("WVG", "A", 2024), ("WVG", "A", 2025),
+             ("WVG", "Z", 2022), ("WVG", "Z", 2023), ("WVG", "Z", 2024), ("WVG", "Z", 2025):
             return .tRoc2022_MIB3
 
         // --- Golf 6 (2008-2012) ---
