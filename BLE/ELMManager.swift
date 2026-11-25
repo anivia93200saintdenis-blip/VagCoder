@@ -103,7 +103,7 @@ class ELMManager: ObservableObject {
 
     // Reconstruire l'hexadécimal propre depuis les lignes hex de la réponse
     let cleanedHex = response.hexData
-        .map { .replacingOccurrences(of: " ", with: "").uppercased() }
+        .map { $0.replacingOccurrences(of: " ", with: "").uppercased() }
         .joined()
 
     // Sur une réponse OBD2 09 02, on trouve souvent "4902" suivi du compteur de trames (ex: 01) puis des octets ASCII du VIN
