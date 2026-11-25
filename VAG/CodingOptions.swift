@@ -665,9 +665,9 @@ struct VAGCodingCatalog {
             module: .instruments,
             encoding: .adaptation(channel: "Gurtwarner", value: "not active"),
             compatibleWith: [.tRoc2019_MIB2, .tRoc2019_DiscoverPro, .tRoc2022_MIB3, .tRoc2022_MIB3Plus],
+            sfSymbol: "seatbelt",
             isRisky: true,
             warning: "La ceinture de sécurité reste obligatoire. Cette option désactive uniquement l'alarme sonore.",
-            sfSymbol: "seatbelt"
         ),
 
         CodingOption(
@@ -690,9 +690,9 @@ struct VAGCodingCatalog {
             module: .abs,
             encoding: .adaptation(channel: "ESC_Modus", value: "ESC Sport"),
             compatibleWith: [.tRoc2019_MIB2, .tRoc2019_DiscoverPro, .tRoc2022_MIB3, .tRoc2022_MIB3Plus],
+            sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
             warning: "⚠️ Désactiver l'ESP réduit la stabilité du véhicule. Réservé à un usage sur circuit.",
-            sfSymbol: "exclamationmark.circle.fill"
         ),
 
         CodingOption(
@@ -935,9 +935,9 @@ struct VAGCodingCatalog {
             module: .instruments,
             encoding: .longCoding(byte: 0, bit: 4, value: 0),
             compatibleWith: [.golf6_Base, .golf6_GTI, .golf6_GTD, .golf6_R],
+            sfSymbol: "seatbelt",
             isRisky: true,
             warning: "La ceinture reste obligatoire légalement.",
-            sfSymbol: "seatbelt"
         ),
 
         // === PORTES ===
@@ -1027,9 +1027,9 @@ struct VAGCodingCatalog {
             module: .abs,
             encoding: .adaptation(channel: "ESC_Modus", value: "ESC OFF"),
             compatibleWith: [.golf6_GTI, .golf6_GTD, .golf6_R],
+            sfSymbol: "exclamationmark.circle.fill",
             isRisky: true,
             warning: "⚠️ Désactiver l'ESP réduit la stabilité. À utiliser uniquement sur circuit.",
-            sfSymbol: "exclamationmark.circle.fill"
         ),
 
         CodingOption(
@@ -1040,9 +1040,9 @@ struct VAGCodingCatalog {
             module: .transmission,
             encoding: .adaptation(channel: "Launch_Control", value: "active"),
             compatibleWith: [.golf6_GTI, .golf6_R],
+            sfSymbol: "bolt.fill",
             isRisky: true,
             warning: "Le Launch Control sollicite fortement la boîte DSG. Usage circuit uniquement.",
-            sfSymbol: "bolt.fill"
         ),
 
         CodingOption(
