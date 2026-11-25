@@ -1,4 +1,3 @@
-$connectionSwift = @'
 import SwiftUI
 import CoreBluetooth
 
