@@ -114,22 +114,11 @@ struct OptionToggleView: View {
         showResult = nil
 
         Task {
-            do {
-                let result = try await uds.applyOption(option, enable: enable)
-                await MainActor.run {
-                    isLoading = false
-                    isEnabled = enable
-                    showResult = result
-                }
-            } catch {
-                await MainActor.run {
-                    isLoading = false
-                    showResult = CodingResult(
-                        optionName: option.name,
-                        success: false,
-                        message: error.localizedDescription
-                    )
-                }
+            let result = await uds.applyOption(option, enable: enable)
+            await MainActor.run {
+                isLoading = false
+                if result.success { isEnabled = enable }
+                showResult = result
             }
         }
     }

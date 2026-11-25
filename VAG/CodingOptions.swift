@@ -10,9 +10,9 @@ struct CodingOption: Identifiable {
     let encoding: CodingEncoding
     let compatibleWith: [CarModel]
     var requiresRadio: [RadioSystem]? = nil
+    var sfSymbol: String = "gearshape.fill"  // Icône SF Symbols
     var isRisky: Bool = false
     var warning: String? = nil
-    var sfSymbol: String = "gearshape.fill"  // Icône SF Symbols
 }
 
 // MARK: - Catégories

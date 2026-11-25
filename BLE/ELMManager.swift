@@ -70,7 +70,8 @@ class ELMManager: ObservableObject {
     @discardableResult
     func sendCommand(_ command: String, waitSeconds: TimeInterval? = nil) async throws -> ELMResponse {
         return try await withCheckedThrowingContinuation { continuation in
-            var resumed = false
+            // nonisolated(unsafe) pour éviter le warning Swift 6 sur mutation concurrente
+            nonisolated(unsafe) var resumed = false
 
             self.pendingCompletion = { response in
                 guard !resumed else { return }
