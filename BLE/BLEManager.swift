@@ -141,7 +141,7 @@ extension BLEManager: CBCentralManagerDelegate {
         self.connectedPeripheral = peripheral
         peripheral.delegate = self
         // On découvre les services disponibles
-        peripheral.discoverServices([serviceUUID])
+        peripheral.discoverServices(nil)
         state = .connected
     }
 
