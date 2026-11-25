@@ -6,109 +6,148 @@ struct ConnectionView: View {
     @EnvironmentObject var elm: ELMManager
 
     var onConnected: () -> Void
+    var onDemoMode: () -> Void
 
     @State private var isInitializing = false
     @State private var initError: String? = nil
+    @State private var showDemoInfo = false
 
     var body: some View {
-        VStack(spacing: 32) {
+        ZStack {
+            // Fond dégradé
+            LinearGradient(
+                colors: [Color(.systemBackground), Color.blue.opacity(0.05)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
-            // Logo / Icône
-            VStack(spacing: 12) {
-                Image(systemName: "car.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.blue)
-                Text("VagCoder")
-                    .font(.largeTitle.bold())
-                Text("Diagnostic & Codage VAG")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.top, 40)
+            VStack(spacing: 0) {
 
-            Divider()
-
-            // Liste des appareils trouvés
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Adaptateurs OBD2 trouvés")
-                        .font(.headline)
-                    Spacer()
-                    if case .scanning = ble.state {
-                        ProgressView()
-                            .scaleEffect(0.8)
+                // Header
+                VStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.blue.opacity(0.12))
+                            .frame(width: 100, height: 100)
+                        Image(systemName: "car.fill")
+                            .font(.system(size: 48, weight: .semibold))
+                            .foregroundStyle(
+                                LinearGradient(colors: [.blue, .cyan], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            )
+                    }
+                    VStack(spacing: 4) {
+                        Text("VagCoder")
+                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                        Text("Diagnostic & Codage VAG")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                .padding(.top, 40)
+                .padding(.bottom, 32)
 
-                if ble.discoveredDevices.isEmpty {
-                    VStack(spacing: 8) {
+                // Bloc appareils
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Label("Adaptateurs OBD2 trouvés", systemImage: "antenna.radiowaves.left.and.right")
+                            .font(.headline)
+                        Spacer()
                         if case .scanning = ble.state {
-                            Text("Recherche en cours...")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text("Aucun appareil trouvé.")
-                                .foregroundStyle(.secondary)
-                            Text("Assure-toi que l'adaptateur est branché dans le port OBD de ta voiture et que le contact est mis.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
+                            ProgressView()
+                                .scaleEffect(0.8)
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-                } else {
-                    ForEach(ble.discoveredDevices, id: \.identifier) { device in
-                        DeviceRow(device: device) {
-                            connectTo(device)
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal)
+                    .padding(.horizontal)
 
-            // Erreur d'initialisation
-            if let error = initError {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    if ble.discoveredDevices.isEmpty {
+                        EmptyDeviceView(state: ble.state)
+                            .padding(.horizontal)
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: 10) {
+                                ForEach(ble.discoveredDevices, id: \.identifier) { device in
+                                    DeviceRow(device: device, isConnecting: isInitializing) {
+                                        connectTo(device)
+                                    }
+                                    .padding(.horizontal)
+                                }
+                            }
+                        }
+                    }
                 }
-                .padding()
-                .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+
+                // Erreur
+                if let error = initError {
+                    HStack(spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                    .padding(12)
+                    .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                }
+
+                Spacer()
+
+                // Boutons bas
+                VStack(spacing: 12) {
+                    // Scan BLE
+                    Button(action: {
+                        initError = nil
+                        ble.startScan()
+                    }) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "antenna.radiowaves.left.and.right")
+                                .symbolEffect(.pulse, options: .repeating, isActive: ble.state == .scanning)
+                            Text(scanButtonTitle)
+                                .font(.headline)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            LinearGradient(colors: [.blue, .cyan.opacity(0.8)], startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 16)
+                        )
+                        .foregroundStyle(.white)
+                        .shadow(color: .blue.opacity(0.3), radius: 8, y: 4)
+                    }
+                    .disabled(isInitializing)
+
+                    // Mode Démo
+                    Button(action: { showDemoInfo = true }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "play.rectangle.fill")
+                            Text("Mode Démo (sans voiture)")
+                                .font(.subheadline.weight(.medium))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .foregroundStyle(.primary)
+                    }
+                }
                 .padding(.horizontal)
+                .padding(.bottom, 32)
             }
-
-            Spacer()
-
-            // Bouton scan
-            Button(action: {
-                initError = nil
-                ble.startScan()
-            }) {
-                HStack {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
-                    Text(scanButtonTitle)
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(.blue, in: RoundedRectangle(cornerRadius: 14))
-                .foregroundStyle(.white)
-                .font(.headline)
-            }
-            .padding(.horizontal)
-            .padding(.bottom, 32)
-            .disabled(isInitializing)
+        }
+        .alert("Mode Démo", isPresented: $showDemoInfo) {
+            Button("T-Roc 2019 MIB2") { onDemoMode() }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Le mode démo simule une T-Roc 2019 avec toutes les options disponibles. Aucune modification réelle ne sera effectuée sur un véhicule.")
         }
     }
 
     var scanButtonTitle: String {
         switch ble.state {
-        case .scanning:    return "Scan en cours..."
-        case .connecting:  return "Connexion..."
-        default:           return "Scanner les appareils Bluetooth"
+        case .scanning:   return "Scan en cours..."
+        case .connecting: return "Connexion..."
+        default:          return "Scanner les appareils Bluetooth"
         }
     }
 
@@ -116,12 +155,8 @@ struct ConnectionView: View {
         ble.connect(to: device)
         isInitializing = true
         initError = nil
-
-        // On attend la connexion BLE puis on initialise l'ELM327
         Task {
-            // Petit délai pour laisser le temps à la connexion BLE de s'établir
-            try? await Task.sleep(nanoseconds: 2_000_000_000) // 2s
-
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
             do {
                 try await elm.initialize()
                 await MainActor.run {
@@ -131,29 +166,60 @@ struct ConnectionView: View {
             } catch {
                 await MainActor.run {
                     isInitializing = false
-                    initError = "Erreur d'initialisation : \(error.localizedDescription)"
+                    initError = "Erreur : \(error.localizedDescription)"
                 }
             }
         }
     }
 }
 
-// MARK: - Ligne d'un appareil BLE
+// MARK: - Vide
+struct EmptyDeviceView: View {
+    let state: BLEState
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "cable.connector.slash")
+                .font(.system(size: 36))
+                .foregroundStyle(.secondary)
+            if case .scanning = state {
+                Text("Recherche en cours...")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Aucun adaptateur OBD2 trouvé")
+                    .font(.body.weight(.medium))
+                Text("Branche l'adaptateur dans le port OBD2 sous le tableau de bord et mets le contact.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+// MARK: - Ligne appareil
 struct DeviceRow: View {
     let device: CBPeripheral
+    let isConnecting: Bool
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 14) {
-                Image(systemName: "cable.connector")
-                    .font(.title2)
-                    .foregroundStyle(.blue)
-                    .frame(width: 40)
+                ZStack {
+                    Circle()
+                        .fill(Color.blue.opacity(0.12))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "cable.connector")
+                        .foregroundStyle(.blue)
+                        .font(.body.weight(.semibold))
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(device.name ?? "Appareil inconnu")
-                        .font(.body.weight(.medium))
+                        .font(.body.weight(.semibold))
                     Text(device.identifier.uuidString.prefix(8) + "...")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -161,13 +227,18 @@ struct DeviceRow: View {
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.secondary)
-                    .font(.caption)
+                if isConnecting {
+                    ProgressView().scaleEffect(0.8)
+                } else {
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold))
+                }
             }
             .padding(14)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
+        .disabled(isConnecting)
     }
 }
