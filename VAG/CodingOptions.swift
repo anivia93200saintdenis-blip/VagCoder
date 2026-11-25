@@ -507,8 +507,8 @@ struct VAGCodingCatalog {
             module: .infotainment,
             encoding: .adaptation(channel: "Driving_School_Mode", value: "active"),
             compatibleWith: [.tRoc2019_MIB2, .tRoc2019_DiscoverPro, .tRoc2022_MIB3, .tRoc2022_MIB3Plus],
-            isRisky: false,
-            sfSymbol: "graduationcap.fill"
+            sfSymbol: "graduationcap.fill",
+            isRisky: false
         ),
 
         CodingOption(
