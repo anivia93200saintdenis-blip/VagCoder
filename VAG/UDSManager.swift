@@ -19,7 +19,74 @@ class UDSManager: ObservableObject {
         return VINDecoder.describe(vin)
     }
 
-    // MARK: - Application d'une option
+    // MARK: - État de lecture & scan calculateurs
+struct ModuleScanResult: Identifiable {
+let id: String
+let module: VAGModule
+let reachable: Bool
+let rawSummary: String
+}
+
+struct OptionReadState {
+let reachable: Bool
+let rawHex: String?
+let inferredChoiceIndex: Int?
+let statusMessage: String
+}
+
+@Published var scannedModules: [String: ModuleScanResult] = [:]
+@Published var isScanning = false
+
+func scanModules(_ modules: [VAGModule]) async -> [ModuleScanResult] {
+isScanning = true
+defer { isScanning = false }
+var results: [ModuleScanResult] = []
+for mod in modules {
+    let headerHex = String(format: "%03X", mod.canHeader)
+    do {
+        let resp = try await elm.sendUDS(header: headerHex, data: "1003")
+        let ok = !resp.isError && !resp.hexData.isEmpty
+        let summary = resp.hexData.joined(separator: " ").isEmpty ? resp.raw.replacingOccurrences(of: "\r", with: " ") : resp.hexData.joined(separator: " ")
+        let item = ModuleScanResult(id: mod.address, module: mod, reachable: ok, rawSummary: summary)
+        scannedModules[mod.address] = item
+        results.append(item)
+    } catch {
+        let item = ModuleScanResult(id: mod.address, module: mod, reachable: false, rawSummary: error.localizedDescription)
+        scannedModules[mod.address] = item
+        results.append(item)
+    }
+}
+return results
+}
+
+func readOptionState(for option: CodingOption) async -> OptionReadState {
+let headerHex = String(format: "%03X", option.module.canHeader)
+do {
+    _ = try await elm.sendUDS(header: headerHex, data: "1003")
+    let didHex: String
+    switch option.encoding {
+    case .longCoding:
+        didHex = "220600"
+    case .adaptation(let channel, _), .adaptationInt(let channel, _):
+        didHex = "22\(channelDIDHex(for: channel))"
+    case .shortCoding:
+        didHex = "2206FF"
+    case .rawUDS(let bytes):
+        let hex = bytes.map { String(format: "%02X", $0) }.joined()
+        let r = try await elm.sendUDS(header: headerHex, data: hex)
+        return OptionReadState(reachable: !r.isError, rawHex: r.hexData.first, inferredChoiceIndex: nil, statusMessage: r.isError ? "Réponse erreur (\(r.raw))" : "Réponse lue : \(r.hexData.joined())")
+    }
+    let resp = try await elm.sendUDS(header: headerHex, data: didHex)
+    if resp.isError || resp.hexData.isEmpty {
+        return OptionReadState(reachable: false, rawHex: resp.hexData.first, inferredChoiceIndex: nil, statusMessage: "Lecture non confirmée : \(resp.raw.replacingOccurrences(of: "\r", with: " "))")
+    }
+    let joined = resp.hexData.joined()
+    return OptionReadState(reachable: true, rawHex: joined, inferredChoiceIndex: nil, statusMessage: "Valeur lue : \(joined)")
+} catch {
+    return OptionReadState(reachable: false, rawHex: nil, inferredChoiceIndex: nil, statusMessage: "Erreur lecture : \(error.localizedDescription)")
+}
+}
+// MARK: - Application d'une option
     /// Applique une option de codage sur le calculateur (retourne CodingResult, sans throw)
     func applyOption(_ option: CodingOption, enable: Bool) async -> CodingResult {
         isBusy = true
